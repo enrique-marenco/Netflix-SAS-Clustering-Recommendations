@@ -1,0 +1,155 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* setup: first 100 survey rows from Data.xlsx, standing in for the PROC IMPORT of Netflix.xlsx */
+4          data work.project;
+5            infile datalines dsd dlm='|' truncover;
+6            length id 8 sex $60 age $60 education $60 area_of_study_business $60 relationship $60 origins $60 d10_1 8 d10_2 8 d10_3 8 d10_4 8 d10_5 8 d10_6 8 d10_7 8 d10_8 8 d10_9 8 frequency $60 movies_series $60 number_of_seasons $60 episode_lenght $60 category $60 for_how_long $60 number_of_platforms $60 money_spent $60;
+7            input id sex age education area_of_study_business relationship origins d10_1 d10_2 d10_3 d10_4 d10_5 d10_6 d10_7 d10_8 d10_9 frequency movies_series number_of_seasons episode_lenght category for_how_long number_of_platforms money_spent;
+8            datalines;
+109        ;
+110        run;
+NOTE: DATA WORK.PROJECT
+
+NOTE: Processing inline DATALINES (100 lines)
+
+NOTE: The data set WORK.PROJECT has 100 observations and 24 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+111
+112        data Project_new; set Project;
+113        avgi=mean(of d10_1-d10_9);
+114        mini=min(of d10_1-d10_9);
+115        maxi=max(of d10_1-d10_9);
+116        array p1 d10_1-d10_9;
+117        array p2 new_1-new_9;
+118        do over p2;
+119        if p1>avgi then p2=(p1-avgi)/(maxi-avgi);
+120        if p1<avgi then p2=(p1-avgi)/(avgi-mini);
+121        if p1=avgi then p2=0;
+122        if p1=. then p2=0;
+123        end;
+124        ods graphics on;
+125        proc princomp data=Project_new
+NOTE: DATA WORK.PROJECT_NEW
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 120:23   1 at 120:29
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 120:6
+
+NOTE: There were 100 observations read from the data set WORK.PROJECT.
+NOTE: The data set WORK.PROJECT_NEW has 100 observations and 36 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: ODS Graphics is ON (format=SVG).
+126                      out=coord_new        /* only needed to demonstate corr(PC, orig vars) */
+127                      plots=(scree profile pattern score);
+128           var new_1-new_9;  /* or use _NUMERIC_ */
+129           ID id;                       /* use blank ID to avoid labeling by obs number */
+130           ods output Eigenvectors=EV;  /* to create loadings plot, output this table */
+131        proc cluster data=coord_new method=ward outtree=tree_new;
+NOTE: ODS OUTPUT: EIGENVECTORS -> WORK.EV
+NOTE: PROC PRINCOMP data=WORK.PROJECT_NEW
+
+NOTE: Eigenvalues of the Correlation Matrix:
+NOTE:   Prin1: Eigenvalue=2.008000  Proportion=0.2231  Cumulative=0.2231
+NOTE:   Prin2: Eigenvalue=1.372912  Proportion=0.1525  Cumulative=0.3757
+NOTE:   Prin3: Eigenvalue=1.269186  Proportion=0.1410  Cumulative=0.5167
+NOTE:   Prin4: Eigenvalue=0.979620  Proportion=0.1088  Cumulative=0.6255
+NOTE:   Prin5: Eigenvalue=0.861035  Proportion=0.0957  Cumulative=0.7212
+NOTE:   Prin6: Eigenvalue=0.727790  Proportion=0.0809  Cumulative=0.8021
+NOTE:   Prin7: Eigenvalue=0.680876  Proportion=0.0757  Cumulative=0.8777
+NOTE:   Prin8: Eigenvalue=0.568563  Proportion=0.0632  Cumulative=0.9409
+NOTE:   Prin9: Eigenvalue=0.532017  Proportion=0.0591  Cumulative=1.0000
+NOTE: Eigenvectors:
+NOTE:   Variable          Prin1      Prin2      Prin3      Prin4      Prin5      Prin6      Prin7      Prin8      Prin9
+NOTE:   new_1           0.136492   -0.478550    0.420955    0.448233    0.043620    0.248647    0.191275   -0.501123    0.151015
+NOTE:   new_2           0.025189   -0.180203    0.718698   -0.287530    0.174611   -0.001735   -0.052876    0.561417    0.138619
+NOTE:   new_3           0.083796    0.533902    0.332521   -0.386527   -0.318159    0.050669    0.459358   -0.343826    0.122211
+NOTE:   new_4           0.419071   -0.179406   -0.220691    0.206709   -0.550057    0.020399    0.360931    0.457617    0.241032
+NOTE:   new_5           0.431302   -0.029570   -0.264529   -0.381055    0.275020    0.461253   -0.247320   -0.112634    0.485470
+NOTE:   new_6           0.452559    0.036575   -0.006563    0.044497    0.370502   -0.769547    0.113987   -0.128925    0.180941
+NOTE:   new_7           0.488960    0.224060    0.037555    0.136492    0.329990    0.320486    0.213180    0.148637   -0.641507
+NOTE:   new_8          -0.257901    0.491579   -0.000426    0.508936    0.344592    0.161194    0.175896    0.228692    0.452609
+NOTE:   new_9           0.318852    0.356670    0.274892    0.315364   -0.351106   -0.039188   -0.684684   -0.048542    0.011837
+NOTE: Number of Observations: 100
+NOTE: Analysis based on Correlation Matrix
+NOTE: The data set WORK.COORD_NEW has 100 observations and 45 variables.
+NOTE: ODS plot written: ./ods_output/princomp_scree.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_1_3.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_2_3.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_1_4.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_2_4.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_3_4.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_1_5.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_2_5.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_3_5.svg
+NOTE: ODS plot written: ./ods_output/princomp_scores_4_5.svg
+NOTE: ODS plot written: ./ods_output/princomp_pattern.svg
+NOTE: ODS plot written: ./ods_output/princomp_patternprofile.svg
+NOTE: PROC PRINCOMP ODS Graphics generated.
+NOTE: PROC PRINCOMP completed.
+132        var prin1-prin4;
+133        id id;
+134        run;
+NOTE: PROC CLUSTER data=WORK.COORD_NEW method=Ward
+
+NOTE: ODS plot written: ./ods_output/cluster_dendrogram.svg
+NOTE: PROC CLUSTER ODS Graphics generated.
+NOTE: PROC CLUSTER: 4 variables clustered using Ward method
+135
+136        proc tree; run;
+NOTE: PROC TREE data=WORK.TREE_NEW
+
+NOTE: PROC TREE dendrogram SVG generated.
+137
+138        proc tree data=tree_new noprint nclusters=5 out=cluster_new;
+139        id id;
+140        run;
+NOTE: PROC TREE data=WORK.TREE_NEW
+
+141
+142        proc sort data=project_new; by id; run;
+NOTE: PROC SORT data=WORK.PROJECT_NEW
+
+NOTE: There were 100 observations read from the data set WORK.PROJECT_NEW.
+NOTE: The data set WORK.PROJECT_NEW has 100 observations and 36 variables.
+NOTE: PROC SORT statement used.
+143        proc sort data=cluster_new; by id; run;
+NOTE: PROC SORT data=WORK.CLUSTER_NEW
+
+NOTE: There were 100 observations read from the data set WORK.CLUSTER_NEW.
+NOTE: The data set WORK.CLUSTER_NEW has 100 observations and 3 variables.
+NOTE: PROC SORT statement used.
+144        data project_new_1; merge project_new cluster_new;
+145        by id;
+146        run;
+NOTE: DATA WORK.PROJECT_NEW_1
+
+
+NOTE: There were 100 observations read from the data set WORK.PROJECT_NEW.
+NOTE: There were 100 observations read from the data set WORK.CLUSTER_NEW.
+NOTE: The data set WORK.PROJECT_NEW_1 has 100 observations and 38 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+147
+148        proc freq data=project_new_1;
+149        table sex*cluster / expected chisq;
+150        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+151
+152        proc freq data=project_new_1;
+153        table age*cluster / expected chisq;
+154        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+155

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_netflix_pca_cluster",
+  "source_file": "SAS Code.sas",
+  "source_blob_sha": "e06e08004a280fcaf101704b97ce7056107f58d5",
+  "source_commit": "d2eb6e98fd175f671b9d19bb2cd665354f073efe",
+  "notes": "PCA of the nine rescaled d10 ratings (princomp, scree/profile/pattern plots), second 2-component princomp, loadings vector plot. First 100 survey rows of Data.xlsx inlined in autoexec in place of the PROC IMPORT; the corr step and score plot are not included."
+}
