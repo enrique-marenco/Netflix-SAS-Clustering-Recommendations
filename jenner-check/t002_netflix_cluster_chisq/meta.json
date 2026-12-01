@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_netflix_cluster_chisq",
+  "source_file": "SAS Code.sas",
+  "source_blob_sha": "e06e08004a280fcaf101704b97ce7056107f58d5",
+  "source_commit": "d2eb6e98fd175f671b9d19bb2cd665354f073efe",
+  "notes": "Rescaling, PCA, Ward clustering on Prin1-Prin4, PROC TREE with 5 clusters, merge back onto survey data, and the first two sex/age by cluster chi-square tables. First 100 survey rows inlined in autoexec in place of the PROC IMPORT."
+}
